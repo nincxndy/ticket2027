@@ -60,3 +60,15 @@ function reply(ok, message) {
   return ContentService.createTextOutput(JSON.stringify({ ok: ok, message: message }))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+// เปิด URL /exec ในเบราว์เซอร์ ต้องเห็น {"ok":true,...}
+function doGet() {
+  return reply(true, "Web App พร้อมใช้งาน");
+}
+
+// กด Run ฟังก์ชันนี้หนึ่งครั้งในหน้า Apps Script เพื่ออนุญาตสิทธิ์ Drive และการเรียก API ภายนอก
+function setup() {
+  console.log("โฟลเดอร์: " + DriveApp.getFolderById(FOLDER_ID).getName());
+  console.log("มีคีย์ EasySlip: " + !!PropertiesService.getScriptProperties().getProperty("EASYSLIP_KEY"));
+  UrlFetchApp.fetch("https://api.easyslip.com/v2/info", { muteHttpExceptions: true });
+}
