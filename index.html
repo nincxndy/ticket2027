@@ -4,24 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>New Year Party Invitation 2027</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=Playfair+Display:wght@700;900&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1>✨ New Year Party 2027 ✨</h1>
+        <header class="hero">
+            <p class="hero-sub">YOU ARE INVITED</p>
+            <h1>New Year Party</h1>
+            <div class="hero-year">2027</div>
+        </header>
         <div class="input-section">
             <input type="text" id="userName" placeholder="พิมพ์ชื่อของคุณที่นี่..." maxlength="20">
+            <label class="field-label" for="guestCount">จำนวนคน</label>
+            <div class="stepper">
+                <button type="button" id="minus" aria-label="ลดจำนวนคน">−</button>
+                <input type="number" id="guestCount" value="1" min="1" max="20" inputmode="numeric">
+                <button type="button" id="plus" aria-label="เพิ่มจำนวนคน">+</button>
+            </div>
+            <div class="price-box">
+                <span id="price-detail"></span>
+                <strong id="price-total"></strong>
+                <div id="pay-info" hidden>
+                    <img id="pay-qr" alt="QR พร้อมเพย์">
+                    <span>สแกนจ่ายผ่านพร้อมเพย์</span>
+                </div>
+            </div>
             <div class="upload-btn-wrapper">
-                <button class="btn">อัปโหลดสลิปยืนยัน</button>
+                <button type="button" class="btn" id="upload-label">อัปโหลดสลิปยืนยัน</button>
                 <input type="file" id="slipUpload" accept="image/*">
             </div>
-            <p class=test></p>
         </div>
 
         <div id="ticket" class="ticket-card">
             <div class="ticket-header">
-                <h2>HAPPY NEW YEAR 2027</h2>
+                <p class="event-type">✦ ADMIT ONE ✦</p>
+                <h2>HAPPY NEW YEAR</h2>
+                <p class="header-year">2027</p>
+            </div>
+            <div class="tear">
+                <span class="cutout left"></span>
+                <span class="cutout right"></span>
             </div>
             <div class="ticket-body">
                 <span class="label">GUEST NAME</span>
@@ -29,6 +52,10 @@
                 <div id="slip-preview" class="slip-placeholder">
                     <span>WAITING FOR SLIP...</span>
                 </div>
+            </div>
+            <div class="ticket-footer">
+                <div class="footer-item"><span class="label">DATE</span><p>31 DEC 2026</p></div>
+                <div class="footer-item right-item"><span class="label">GUESTS</span><p id="ticket-count">1</p></div>
             </div>
         </div>
         <button id="download-btn" class="save-btn">SAVE TICKET & SEND INFO</button>
