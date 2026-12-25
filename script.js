@@ -6,7 +6,7 @@ const downloadBtn = document.getElementById('download-btn');
 const ticket = document.getElementById('ticket');
 
 // ===== ตั้งค่า =====
-const PRICE_PER_PERSON = 10; // ราคาต่อคน (บาท) ต้องตรงกับใน Code.gs
+const PRICE_PER_PERSON = 320; // ราคาต่อคน (บาท)
 const PROMPTPAY_ID = "";      // เบอร์พร้อมเพย์ของผู้จัดงาน ถ้าว่างจะไม่แสดง QR
 const GAS_URL = "https://script.google.com/macros/s/AKfycbwqMJOV4kmpYVYsbGukMBADDKVSD8p2qz_p86wgwE3iAaLH84dkOBaPiTm6SRBjV-E8/exec";
 
@@ -49,7 +49,7 @@ nameInput.addEventListener('input', (e) => {
 slipUpload.addEventListener('change', function() {
     const file = this.files[0];
     if (file) {
-        document.getElementById('upload-label').innerText = "✓ เลือกสลิปแล้ว (แตะเพื่อเปลี่ยน)";
+        document.getElementById('upload-label').innerText = "✅ เลือกสลิปแล้ว (แตะเพื่อเปลี่ยน)";
         const reader = new FileReader();
         reader.onload = (e) => {
             slipPreview.innerHTML = `<img src="${e.target.result}" class="slip-preview-img" alt="สลิป">`;
@@ -68,7 +68,7 @@ async function fileToBase64(file) {
     });
 }
 
-// 4. ฟังก์ชันหลัก: ตรวจสลิป บันทึก และโหลดบัตร
+// 4. ฟังก์ชันหลัก: ส่งไป Drive และโหลดบัตร
 downloadBtn.addEventListener('click', async () => {
     const name = nameInput.value.trim();
     const file = slipUpload.files[0];
@@ -77,33 +77,27 @@ downloadBtn.addEventListener('click', async () => {
         alert("กรุณากรอกชื่อและอัปโหลดสลิปด้วยครับ");
         return;
     }
-    if (file.size > 4 * 1024 * 1024) {
-        alert("รูปสลิปใหญ่เกิน 4 MB กรุณาใช้รูปที่เล็กลงครับ");
-        return;
-    }
-
     setCount(getCount());
-    downloadBtn.innerText = "กำลังตรวจสอบสลิป...";
+    downloadBtn.innerText = "กำลังอัปโหลดข้อมูล...";
     downloadBtn.disabled = true;
 
     try {
-        // ไม่ใช้ no-cors เพื่อให้อ่านผลตรวจจาก Apps Script ได้
-        const response = await fetch(GAS_URL, {
+        const count = getCount();
+        const total = count * PRICE_PER_PERSON;
+
+        // ส่งข้อมูลไป Google Drive (no-cors จึงอ่านผลตอบกลับไม่ได้)
+        await fetch(GAS_URL, {
             method: "POST",
+            mode: "no-cors",
             headers: { "Content-Type": "text/plain" },
             body: JSON.stringify({
+                fileName: `HPNY2027_${name}_${count}คน_${total}บาท_${Date.now()}.jpg`,
                 base64Image: await fileToBase64(file),
                 contentType: file.type,
                 guestName: name,
-                guestCount: getCount()
+                guestCount: count
             })
         });
-        const result = await response.json();
-
-        if (!result.ok) {
-            alert(result.message || "ตรวจสอบสลิปไม่ผ่าน");
-            return;
-        }
 
         await document.fonts.ready;
         const canvas = await html2canvas(ticket, { scale: 2, useCORS: true, backgroundColor: null });
@@ -112,14 +106,14 @@ downloadBtn.addEventListener('click', async () => {
         link.href = canvas.toDataURL("image/png");
         link.click();
 
-        alert("สำเร็จ! ยอดโอนถูกต้อง บันทึกบัตรเชิญแล้ว");
+        alert("ส่งข้อมูลแล้ว และบันทึกบัตรเชิญเรียบร้อย");
         location.reload();
 
     } catch (err) {
         console.error(err);
         alert("เกิดข้อผิดพลาด: " + err.message);
     } finally {
-        downloadBtn.innerText = "SAVE TICKET & SEND INFO";
+        downloadBtn.innerText = "ส่งข้อมูลและบันทึกบัตร";
         downloadBtn.disabled = false;
     }
 });
